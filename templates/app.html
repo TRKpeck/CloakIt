@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <header class="text-center mb-8">
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#15757b] [-webkit-text-stroke:_0.5px_#ffffff]">CloakIt</h1>
+        <p class="text-2x1 sm:text-4x1 font-semibold text-[#334155] mt-2">CloakIt with pride, post with confidence!</p>
+    </header>
+
+    <div class="flex rounded-lg bg-gray-800 p-1 min-h-[48px] border border-gray-700">
+        <button id="tab-metadata" class="flex-1 py-3 px-4 text-sm font-semibold rounded-md bg-white text-gray-900 transition-all duration-200">
+            🔒 Metadata Remover
+        </button>
+        <button id="tab-cloaker" class="flex-1 py-3 px-4 text-sm font-semibold rounded-md bg-transparent text-white hover:text-gray-200 transition-all duration-200">
+            👤 Image Cloaker
+        </button>
+    </div>
+
+<div id="drop-zone" class="mt-6 border-4 border-dashed border-gray-300 rounded-2xl p-6 sm:p-12 text-center bg-white cursor-pointer hover:border-blue-500 active:bg-gray-100 transition-all flex flex-col items-center justify-center">
+            <span id="drop-icon" class="block text-4xl mb-2">📁</span>
+            <p id="drop-text" class="text-base sm:text-lg font-medium text-gray-700">Drag & drop files here</p>
+            <p class="text-xs text-gray-500 mt-1">Supports image files and bulk uploads</p>
+            <img id="image-preview" class="max-h-64 mx-auto mt-4 rounded-lg hidden shadow-md" alt="Preview">
+            <input type="file" id="file-input" multiple class="hidden">
+        </div>
+
+        <div id="editor-panel" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hidden mt-6">
+            <button id="process-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-xl transition shadow-md active:scale-[0.98] flex items-center justify-center gap-2 text-lg">
+                ⚡ Begin
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/app.js' %}"></script>
+{% endblock %}
