@@ -1,6 +1,9 @@
 # Fawkes source code for debugging
 ./fawkes/
 
+# TF.js source for debugging
+tfjs-source/
+
 static/models/*
 
 # Byte-compiled / optimized / DLL files

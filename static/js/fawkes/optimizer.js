@@ -96,27 +96,46 @@ const FawkesOptimizer = (() => {
                     tf.tensor4d(FawkesPreprocess.chwToHwc(modifierFlat, 112, 112), [1, 112, 112, 3])
                 );
 
-                const { grads: gradsMap, value: lossVal } = tf.variableGrads(() => {
-                    const aimgTanh = tf.add(simgTanT, modVar);
-                    const aimgRaw = tf.tanh(aimgTanh).div(FawkesPreprocess.TANH_CONSTANT).add(0.5).mul(255);
+                let gradsMap, lossVal;
+                try {
+                    const gradsResult = tf.variableGrads(() => {
+                        const aimgTanh = tf.add(simgTanT, modVar);
+                        const aimgRaw = tf.tanh(aimgTanh).div(FawkesPreprocess.TANH_CONSTANT).add(0.5).mul(255);
 
-                    let actMod = tf.sub(aimgRaw, sourceT);
-                    actMod = tf.clipByValue(actMod, -15, 15);
-                    const aimgRawClipped = tf.add(sourceT, actMod);
+                        let actMod = tf.sub(aimgRaw, sourceT);
+                        actMod = tf.clipByValue(actMod, -15, 15);
+                        const aimgRawClipped = tf.add(sourceT, actMod);
 
-                    let totalFeatureDist = tf.scalar(0);
+                        let totalFeatureDist = tf.scalar(0);
 
-                    for (const loader of modelLoaders) {
-                        const embA = loader(aimgRawClipped);
-                        const embS = loader(sourceT);
-                        const diff = tf.sub(embA, embS);
-                        const scale = tf.sqrt(tf.sum(tf.square(embS), 1, true));
-                        const featDist = tf.sum(tf.square(diff).div(scale));
-                        totalFeatureDist = tf.add(totalFeatureDist, featDist);
-                    }
+                        for (const loader of modelLoaders) {
+                            let embA, embS;
+                            try {
+                                embA = loader(aimgRawClipped);
+                            } catch (e) {
+                                console.error(`[DIAG] loader(adv) FAILED at step ${step}:`, e.message);
+                                throw e;
+                            }
+                            try {
+                                embS = loader(sourceT);
+                            } catch (e) {
+                                console.error(`[DIAG] loader(source) FAILED at step ${step}:`, e.message);
+                                throw e;
+                            }
+                            const diff = tf.sub(embA, embS);
+                            const scale = tf.sqrt(tf.sum(tf.square(embS), 1, true));
+                            const featDist = tf.sum(tf.square(diff).div(scale));
+                            totalFeatureDist = tf.add(totalFeatureDist, featDist);
+                        }
 
-                    return totalFeatureDist.neg();
-                }, [modVar]);
+                        return totalFeatureDist.neg();
+                    }, [modVar]);
+                    gradsMap = gradsResult.grads;
+                    lossVal = gradsResult.value;
+                } catch (e) {
+                    console.error(`[DIAG] variableGrads FAILED at step ${step}:`, e.message, e.stack);
+                    throw e;
+                }
 
                 const gradTensor = Object.values(gradsMap)[0];
                 const gradHwc = gradTensor.dataSync();

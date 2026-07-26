@@ -90,15 +90,28 @@ const FawkesCloaker = (() => {
         const modelUrl = `/static/models/tfjs/${extractorName}/model.json`;
         const modelJson = await (await fetch(modelUrl)).json();
         const hasRescaling = JSON.stringify(modelJson).includes('"class_name":"Rescaling"');
-        const model = await tf.loadLayersModel(modelUrl, { onProgress });
+
+        console.log(`[DIAG] Loading model: ${extractorName}`);
+        let model;
+        try {
+            model = await tf.loadLayersModel(modelUrl, { onProgress });
+            console.log(`[DIAG] Model loaded OK: ${extractorName}, layers=${model.layers.length}`);
+        } catch (e) {
+            console.error(`[DIAG] Model load FAILED for ${extractorName}:`, e.message, e.stack);
+            throw e;
+        }
 
         modelLoaders[extractorName] = (inputTensor) => {
-            return tf.tidy(() => {
-                const preprocessed = hasRescaling ? inputTensor : inputTensor.div(tf.scalar(255.0));
-                const rawOutput = model.predict(preprocessed);
-                const norm = tf.norm(rawOutput, 2, 2, 1, true);
-                return rawOutput.div(norm);
-            });
+            const preprocessed = hasRescaling ? inputTensor : inputTensor.div(tf.scalar(255.0));
+            let rawOutput;
+            try {
+                rawOutput = model.predict(preprocessed);
+            } catch (e) {
+                console.error(`[DIAG] model.predict FAILED for ${extractorName}:`, e.message);
+                throw e;
+            }
+            const norm = tf.norm(rawOutput, 2, rawOutput.rank - 1, 1, true);
+            return rawOutput.div(norm);
         };
 
         return modelLoaders[extractorName];

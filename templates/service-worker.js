@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cloak-clear-v11';
+const CACHE_NAME = 'cloak-clear-v13';
 const ASSETS = [
     '/',
     '/static/js/app.js',

@@ -85,6 +85,43 @@ def export_tfjs(model, name):
     return output_dir
 
 
+def strip_regularizers(output_dir):
+    """Remove non-null regularizer configs from model.json.
+
+    TF.js chokes when deserializing custom L2 regularizer descriptors
+    (``n.versions is undefined``).  Regularizers are training-only and
+    have no effect during ``model.predict()``, so nulling them out is safe.
+    """
+    model_json_path = output_dir / "model.json"
+    with open(model_json_path) as f:
+        model = json.load(f)
+
+    REGULARIZER_KEYS = (
+        "kernel_regularizer",
+        "bias_regularizer",
+        "activity_regularizer",
+        "beta_regularizer",
+        "gamma_regularizer",
+    )
+
+    def _walk(obj):
+        if isinstance(obj, dict):
+            for key in REGULARIZER_KEYS:
+                if key in obj and obj[key] is not None:
+                    print(f"    Stripping {key} from layer '{obj.get('name', '?')}'")
+                    obj[key] = None
+            for v in obj.values():
+                _walk(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                _walk(v)
+
+    _walk(model)
+
+    with open(model_json_path, "w") as f:
+        json.dump(model, f, separators=(",", ":"))
+
+
 def write_config():
     """Write fawkes-config.json with mode presets."""
     config = {
@@ -124,7 +161,8 @@ def main():
 
     for name in EXTRACTORS:
         model = load_fawkes_model(name)
-        export_tfjs(model, name)
+        output_dir = export_tfjs(model, name)
+        strip_regularizers(output_dir)
         print()
 
     print("Writing config...")
