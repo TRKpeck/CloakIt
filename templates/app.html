@@ -17,21 +17,60 @@
         </button>
     </div>
 
-<div id="drop-zone" class="mt-6 border-4 border-dashed border-gray-300 rounded-2xl p-6 sm:p-12 text-center bg-white cursor-pointer hover:border-blue-500 active:bg-gray-100 transition-all flex flex-col items-center justify-center">
-            <span id="drop-icon" class="block text-4xl mb-2">📁</span>
-            <p id="drop-text" class="text-base sm:text-lg font-medium text-gray-700">Drag & drop files here</p>
-            <p class="text-xs text-gray-500 mt-1">Supports image files and bulk uploads</p>
-            <img id="image-preview" class="max-h-64 mx-auto mt-4 rounded-lg hidden shadow-md" alt="Preview">
-            <input type="file" id="file-input" multiple class="hidden">
+    <div id="drop-zone" class="mt-6 border-4 border-dashed border-gray-300 rounded-2xl p-6 sm:p-12 text-center bg-white cursor-pointer hover:border-blue-500 active:bg-gray-100 transition-all flex flex-col items-center justify-center">
+        <span id="drop-icon" class="block text-4xl mb-2">📁</span>
+        <p id="drop-text" class="text-base sm:text-lg font-medium text-gray-700">Drag & drop files here</p>
+        <p class="text-xs text-gray-500 mt-1">Supports image files and bulk uploads</p>
+        <img id="image-preview" class="max-h-64 mx-auto mt-4 rounded-lg hidden shadow-md" alt="Preview">
+        <input type="file" id="file-input" multiple class="hidden">
+    </div>
+
+    <div id="editor-panel" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hidden mt-6">
+        <div id="cloaker-settings" class="hidden mb-4 p-4 bg-gray-50 rounded-xl border border-gray-200">
+            <p class="text-sm font-medium text-gray-700 mb-3">Protection Level</p>
+            <div class="flex gap-3">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="cloak-mode" value="low" checked class="w-4 h-4 text-blue-600">
+                    <span class="text-sm text-gray-700">Low</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="cloak-mode" value="mid" class="w-4 h-4 text-blue-600">
+                    <span class="text-sm text-gray-700">Mid</span>
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="cloak-mode" value="high" class="w-4 h-4 text-blue-600">
+                    <span class="text-sm text-gray-700">High</span>
+                </label>
+            </div>
+            <p class="text-xs text-gray-500 mt-2">Detects faces and adds invisible perturbations. Processing may take up to a minute per face.</p>
         </div>
 
-        <div id="editor-panel" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hidden mt-6">
-            <button id="process-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-xl transition shadow-md active:scale-[0.98] flex items-center justify-center gap-2 text-lg">
-                ⚡ Begin
-            </button>
+        <div id="cloaker-progress" class="hidden mb-4 p-4 bg-blue-50 rounded-xl border border-blue-200">
+            <div class="flex items-center gap-3">
+                <svg class="animate-spin h-5 w-5 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                </svg>
+                <div>
+                    <p id="progress-step" class="text-sm font-medium text-blue-800">Initializing...</p>
+                    <p id="progress-detail" class="text-xs text-blue-600 mt-0.5"></p>
+                </div>
+            </div>
+            <div class="mt-2 h-1.5 bg-blue-200 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
         </div>
+
+        <button id="process-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-xl transition shadow-md active:scale-[0.98] flex items-center justify-center gap-2 text-lg">
+            ⚡ Begin Metadata Clean
+        </button>
     </div>
 </div>
 
+<script src="{% static 'js/fawkes/preprocess.js' %}"></script>
+<script src="{% static 'js/fawkes/face-detector.js' %}"></script>
+<script src="{% static 'js/fawkes/optimizer.js' %}"></script>
+<script src="{% static 'js/fawkes/merge.js' %}"></script>
+<script src="{% static 'js/fawkes/cloaker.js' %}"></script>
 <script src="{% static 'js/app.js' %}"></script>
 {% endblock %}

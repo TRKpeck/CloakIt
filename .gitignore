@@ -1,6 +1,8 @@
 # Fawkes source code for debugging
 fawkes/
 
+static/models/*
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

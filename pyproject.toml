@@ -15,3 +15,6 @@ override-dependencies = [
 
 [tool.uv.sources]
 fawkes = { git = "https://github.com/TRKpeck/fawkes" }
+
+[dependency-groups]
+dev = ["tf2onnx", "tensorflowjs", "setuptools"]
