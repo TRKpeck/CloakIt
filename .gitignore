@@ -1,5 +1,5 @@
 # Fawkes source code for debugging
-fawkes/
+./fawkes/
 
 static/models/*
 
