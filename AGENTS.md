@@ -64,7 +64,7 @@ templates/
   - `Normalization` — batch norm with cached mean/variance arrays (data read once, then JS arrays used to avoid disposed-variable errors).
   - `Rescaling` — scale+offset (model.json contains this layer inside nested Functional submodel).
   - `L2` — wraps `tf.regularizers.l2()`.
-- **`tf.norm` args**: `tf.norm(x, 2, 2, 1, true)` — ord=2, p=2, axis=1, keepDims=true. Loader functions wrapped in `tf.tidy()` to prevent memory leaks.
+- **`tf.norm` args**: `tf.norm(x, 2, 2, 1, true)` — ord=2, p=2, axis=1, keepDims=true. Loader functions must NOT use `tf.tidy()` — it disposes intermediate tensors that `tf.variableGrads()` needs for backpropagation. The outer `tf.tidy()` in `computeCloak` handles cleanup.
 - **`tf.variableGrads()`** returns `{grads: NamedTensorMap, value: Scalar}`, NOT an array.
 - **`tf.image.ssim` not available** in TF.js 4.22 CDN — custom `ssim()` implemented using basic ops.
 - **Optimization loop**: wrapped in single `tf.tidy` per step for auto-dispose; yields to main thread every 5 steps via `await tf.nextFrame()`.
@@ -94,5 +94,6 @@ templates/
 - `exif-worker.js` is entirely commented out; metadata removal works via canvas re-serialization.
 - `onnxruntime-web` is loaded in `base.html` but unused.
 - `main.py` at root is a stub (`print("Hello from photo-protector!")`).
-- `.gitignore` excludes `fawkes/` (upstream source) and `static/models/*` (exported weights).
+- `.gitignore` excludes `fawkes/` (upstream source), `tfjs-source/` (TF.js v4.22.0 source cloned for debugging), and `static/models/*` (exported weights).
+- `versions.producer` access in TF.js source exists only in `graph_model.ts:212` (graph model path); we use `loadLayersModel()` so it is not relevant to our error.
 - Service worker bumps: when editing JS modules, bump `CACHE_NAME` in `service-worker.js` and instruct hard-refresh.

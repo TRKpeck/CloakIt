@@ -2,69 +2,128 @@
 {% load static %}
 
 {% block content %}
-<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <header class="text-center mb-8">
-        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#15757b] [-webkit-text-stroke:_0.5px_#ffffff]">CloakIt</h1>
-        <p class="text-2x1 sm:text-4x1 font-semibold text-[#334155] mt-2">CloakIt with pride, post with confidence!</p>
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <header class="text-center mb-10">
+        <div class="inline-flex items-center gap-2 mb-3">
+            <!--
+            <svg class="w-8 h-8 text-cloak" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 4 L28 10 L28 22 L16 28 L4 22 L4 10 Z"/>
+                <path d="M16 4 L16 28"/>
+                <path d="M4 10 L28 10"/>
+                <path d="M4 22 L28 22"/>
+            </svg>
+            -->
+            <h1 class="text-5xl font-bold text-cloak tracking-tight">CloakIt</h1>
+        </div>
+        <p class="text-cloak-light text-sm">Cloak with pride, post with confidence!</p>
+        <nav class="inline-flex rounded-full bg-cloak-surface p-1 mb-5" role="tablist">
+            <button id="tab-metadata" role="tab" aria-selected="true"
+                class="tab-btn px-4 py-2 text-sm font-semibold rounded-full transition-all duration-200 bg-white text-cloak shadow-sm">
+                Metadata Remover
+            </button>
+            <button id="tab-cloaker" role="tab" aria-selected="false"
+                class="tab-btn px-4 py-2 text-sm font-semibold rounded-full transition-all duration-200 text-cloak-light hover:text-cloak">
+                Image Cloaker
+            </button>
+            <button id="tab-both" role="tab" aria-selected="false"
+                class="tab-btn px-4 py-2 text-sm font-semibold rounded-full transition-all duration-200 text-cloak-light hover:text-cloak">
+                Remove &amp; Cloak
+            </button>
+        </nav>
     </header>
 
-    <div class="flex rounded-lg bg-gray-800 p-1 min-h-[48px] border border-gray-700">
-        <button id="tab-metadata" class="flex-1 py-3 px-4 text-sm font-semibold rounded-md bg-white text-gray-900 transition-all duration-200">
-            🔒 Metadata Remover
-        </button>
-        <button id="tab-cloaker" class="flex-1 py-3 px-4 text-sm font-semibold rounded-md bg-transparent text-white hover:text-gray-200 transition-all duration-200">
-            👤 Image Cloaker
-        </button>
+    <div id="drop-zone"
+        class="border-2 border-dashed border-cloak-light/50 rounded-2xl p-8 sm:p-12 text-center bg-cloak-surface cursor-pointer hover:border-cloak hover:bg-cloak-surface/80 transition-all duration-200">
+        <svg class="w-10 h-10 mx-auto text-cloak-light mb-3" fill="none" stroke="currentColor" stroke-width="1.5"
+            viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+        </svg>
+        <p id="drop-text" class="text-sm font-medium text-gray-700">Drag &amp; drop files here, or click to browse</p>
+        <p class="text-xs text-cloak-light mt-1">PNG and JPEG images</p>
+        <input type="file" id="file-input" multiple accept="image/png,image/jpeg" class="hidden">
     </div>
 
-    <div id="drop-zone" class="mt-6 border-4 border-dashed border-gray-300 rounded-2xl p-6 sm:p-12 text-center bg-white cursor-pointer hover:border-blue-500 active:bg-gray-100 transition-all flex flex-col items-center justify-center">
-        <span id="drop-icon" class="block text-4xl mb-2">📁</span>
-        <p id="drop-text" class="text-base sm:text-lg font-medium text-gray-700">Drag & drop files here</p>
-        <p class="text-xs text-gray-500 mt-1">Supports image files and bulk uploads</p>
-        <img id="image-preview" class="max-h-64 mx-auto mt-4 rounded-lg hidden shadow-md" alt="Preview">
-        <input type="file" id="file-input" multiple class="hidden">
-    </div>
+    <div id="editor-panel" class="hidden mt-6">
 
-    <div id="editor-panel" class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hidden mt-6">
-        <div id="cloaker-settings" class="hidden mb-4 p-4 bg-gray-50 rounded-xl border border-gray-200">
-            <p class="text-sm font-medium text-gray-700 mb-3">Protection Level</p>
-            <div class="flex gap-3">
-                <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="radio" name="cloak-mode" value="low" checked class="w-4 h-4 text-blue-600">
-                    <span class="text-sm text-gray-700">Low</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="radio" name="cloak-mode" value="mid" class="w-4 h-4 text-blue-600">
-                    <span class="text-sm text-gray-700">Mid</span>
-                </label>
-                <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="radio" name="cloak-mode" value="high" class="w-4 h-4 text-blue-600">
-                    <span class="text-sm text-gray-700">High</span>
-                </label>
+        <div id="intensity-selector" class="hidden mb-5">
+            <p class="text-xs font-medium text-cloak-light uppercase tracking-wider mb-2">Protection level</p>
+            <div class="inline-flex rounded-full bg-cloak-surface p-1">
+                <button data-intensity="low"
+                    class="intensity-btn px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 text-cloak-light hover:text-cloak">Low</button>
+                <button data-intensity="mid"
+                    class="intensity-btn px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 bg-white text-cloak shadow-sm">Mid</button>
+                <button data-intensity="high"
+                    class="intensity-btn px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 text-cloak-light hover:text-cloak">High</button>
             </div>
-            <p class="text-xs text-gray-500 mt-2">Detects faces and adds invisible perturbations. Processing may take up to a minute per face.</p>
+            <p class="text-xs text-cloak-light mt-2">Detects faces and applies invisible perturbations. May take up to a
+                minute per face.</p>
         </div>
 
-        <div id="cloaker-progress" class="hidden mb-4 p-4 bg-blue-50 rounded-xl border border-blue-200">
-            <div class="flex items-center gap-3">
-                <svg class="animate-spin h-5 w-5 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+        <div id="thumbnail-grid" class="hidden grid grid-cols-3 gap-3 mb-5"></div>
+
+        <div id="cloaker-progress" class="hidden mb-5 bg-cloak-surface rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-2">
+                <span id="progress-step" class="text-sm font-semibold text-cloak">Processing...</span>
+                <span id="progress-time" class="text-xs text-cloak-light"></span>
+            </div>
+            <div class="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-cloak rounded-full transition-all duration-300"
+                    style="width: 0%"></div>
+            </div>
+            <p id="progress-detail" class="text-xs text-cloak-light mt-2"></p>
+        </div>
+
+        <button id="process-btn"
+            class="w-full bg-cloak hover:bg-cloak-dark text-white font-semibold py-3.5 px-6 rounded-full transition-all duration-200 shadow-sm active:scale-[0.98] text-sm">
+            Begin
+        </button>
+
+        <div id="completion-state" class="hidden text-center py-6">
+            <div class="inline-flex items-center gap-2 bg-green-50 text-green-700 rounded-full px-4 py-1.5 mb-4">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
                 </svg>
-                <div>
-                    <p id="progress-step" class="text-sm font-medium text-blue-800">Initializing...</p>
-                    <p id="progress-detail" class="text-xs text-blue-600 mt-0.5"></p>
-                </div>
+                <span class="text-sm font-semibold">Complete!</span>
             </div>
-            <div class="mt-2 h-1.5 bg-blue-200 rounded-full overflow-hidden">
-                <div id="progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 0%"></div>
-            </div>
+            <button id="download-all-btn"
+                class="bg-cloak hover:bg-cloak-dark text-white font-semibold py-3 px-8 rounded-full transition-all duration-200 shadow-sm text-sm">
+                Download All
+            </button>
+            <button id="reset-btn"
+                class="mt-3 text-sm text-cloak-light hover:text-cloak transition-colors duration-200">
+                Process more files
+            </button>
         </div>
-
-        <button id="process-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-xl transition shadow-md active:scale-[0.98] flex items-center justify-center gap-2 text-lg">
-            ⚡ Begin Metadata Clean
-        </button>
     </div>
+
+    <div id="error-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div id="error-backdrop" class="absolute inset-0 bg-cloak/20 backdrop-blur-sm"></div>
+        <div class="relative bg-cloak-surface rounded-2xl border border-cloak-light/30 p-6 max-w-sm w-full shadow-lg">
+            <div class="flex items-start justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <svg class="w-5 h-5 text-cloak flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 8v4M12 16h.01" />
+                    </svg>
+                    <h3 id="error-title" class="text-base font-semibold text-cloak">Error</h3>
+                </div>
+                <button id="error-close" class="text-cloak-light hover:text-cloak transition-colors p-1 -mr-1 -mt-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <p id="error-message" class="text-sm text-cloak-light mb-5"></p>
+            <button id="error-dismiss"
+                class="w-full bg-cloak hover:bg-cloak-dark text-white font-semibold py-2.5 rounded-full transition-all duration-200 text-sm">
+                Dismiss
+            </button>
+        </div>
+    </div>
+
 </div>
 
 <script src="{% static 'js/fawkes/preprocess.js' %}"></script>
