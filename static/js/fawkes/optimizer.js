@@ -6,9 +6,11 @@ const FawkesOptimizer = (() => {
         const C2 = Math.pow(0.03 * maxVal, 2);
         const mu1 = tf.mean(img1, [1, 2], true);
         const mu2 = tf.mean(img2, [1, 2], true);
-        const sigma1_sq = tf.mean(tf.square(tf.sub(img1, mu1)), [1, 2], true);
-        const sigma2_sq = tf.mean(tf.square(tf.sub(img2, mu2)), [1, 2], true);
-        const sigma12 = tf.mean(tf.mul(tf.sub(img1, mu1), tf.sub(img2, mu2)), [1, 2], true);
+        const diff1 = tf.sub(img1, mu1);
+        const diff2 = tf.sub(img2, mu2);
+        const sigma1_sq = tf.mean(tf.square(diff1), [1, 2], true);
+        const sigma2_sq = tf.mean(tf.square(diff2), [1, 2], true);
+        const sigma12 = tf.mean(tf.mul(diff1, diff2), [1, 2], true);
         const num = tf.mul(tf.add(tf.mul(2, tf.mul(mu1, mu2)), C1), tf.add(tf.mul(2, sigma12), C2));
         const den = tf.mul(tf.add(tf.add(tf.square(mu1), tf.square(mu2)), C1), tf.add(tf.add(sigma1_sq, sigma2_sq), C2));
         return tf.div(num, den);

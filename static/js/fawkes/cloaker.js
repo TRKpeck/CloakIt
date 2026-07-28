@@ -92,15 +92,14 @@ const FawkesCloaker = (() => {
 
         const modelUrl = `static/models/tfjs/${extractorName}/model.json`;
         const modelJson = await (await fetch(modelUrl)).json();
-        const hasRescaling = JSON.stringify(modelJson).includes('"class_name":"Rescaling"');
+        const hasRescaling = modelJson.modelTopology?.config?.layers?.some(
+            l => l.class_name === 'Rescaling'
+        ) || false;
 
-        console.log(`[DIAG] Loading model: ${extractorName}`);
         let model;
         try {
             model = await tf.loadLayersModel(modelUrl, { onProgress });
-            console.log(`[DIAG] Model loaded OK: ${extractorName}, layers=${model.layers.length}`);
         } catch (e) {
-            console.error(`[DIAG] Model load FAILED for ${extractorName}:`, e.message, e.stack);
             throw e;
         }
 
