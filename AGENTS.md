@@ -63,8 +63,12 @@ scripts/
   - `L2` — wraps `tf.regularizers.l2()`.
 - **`tf.norm` args**: `tf.norm(x, 2, 2, 1, true)` — ord=2, p=2, axis=1, keepDims=true.
 - **`tf.variableGrads()`** returns `{grads: NamedTensorMap, value: Scalar}`, NOT an array.
-- **`tf.image.ssim` not available** in TF.js 4.22 CDN — custom `ssim()` implemented using basic ops.
-- **Optimization loop**: wrapped in single `tf.tidy` per step for auto-dispose; yields to main thread every 5 steps via `await tf.nextFrame()`.
+- **`tf.image.ssim` not available** in TF.js 4.22 CDN — custom `ssim()` implemented using basic ops (diff1/diff2 cached to avoid redundant `tf.sub`).
+- **Optimization loop**: wrapped in `tf.tidy` per step; yields EVERY step via `await tf.nextFrame()`.
+- **Adadelta runs entirely on GPU** — `accumG`/`accumU` are `tf.Variable` tensors, gradient stays on GPU (no `dataSync` for the 37632-float gradient), `modVar.assign()` updates in place.
+- **Source embeddings cached once** — each extractor runs on the source image exactly once before the loop, not every step.
+- **`imageDataToChw`** converts ImageData→CHW `Float32Array` in a single pass (no intermediate HWC allocation).
+- **Dead code removed** — `constDiffFlat`/`outsideList` were self-referential and never affected the optimizer.
 - **Merge strategy**: computes delta (cloaked − original) at 112×112 using the exact `faceChw` the optimizer received, resizes via bilinear interpolation, adds directly to original pixels.
 - **`resizeChw`** uses pure bilinear interpolation on Float32Array (no canvas) — avoids sRGB gamma errors and Uint8ClampedArray clamping.
 - **MediaPipe BlazeFace**: `minDetectionConfidence: 0.95`, `minSuppressionThreshold: 0.3`, `MAX_FACES: 5`.

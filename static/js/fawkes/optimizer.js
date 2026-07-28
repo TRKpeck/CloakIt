@@ -130,7 +130,7 @@ const FawkesOptimizer = (() => {
         const resultChw = new Float32Array(3 * PLANE_SIZE);
         for (let c = 0; c < 3; c++) {
             for (let hw = 0; hw < PLANE_SIZE; hw++) {
-                resultChw[c * PLANE_SIZE + hw] = Math.max(0, Math.min(255, Math.round(finalArr[hw * 3 + c])));
+                resultChw[c * PLANE_SIZE + hw] = Math.max(0, Math.min(255, finalArr[hw * 3 + c]));
             }
         }
         return resultChw;
