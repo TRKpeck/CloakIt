@@ -311,7 +311,10 @@
                     }
 
                     const suffix = activeMode === 'metadata' ? '_REM' : activeMode === 'cloaker' ? '_CLK' : '_RC';
-                    outputPack.push({ name: `${file.name}${suffix}`, blob });
+                    const dotIdx = file.name.lastIndexOf('.');
+                    const baseName = dotIdx > -1 ? file.name.slice(0, dotIdx) : file.name;
+                    const ext = dotIdx > -1 ? file.name.slice(dotIdx) : '';
+                    outputPack.push({ name: `${baseName}${suffix}${ext}`, blob });
                     updateBadge(i, 'Ready');
                 } catch (err) {
                     console.error(`Failed to process ${file.name}:`, err);
