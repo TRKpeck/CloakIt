@@ -79,6 +79,9 @@ const FawkesCloaker = (() => {
 
     async function loadConfig() {
         if (config) return config;
+        if (location.protocol === 'file:') {
+            throw new Error('This app requires an HTTP server. Run: python -m http.server 8000 -d .');
+        }
         const resp = await fetch("static/models/fawkes-config.json");
         config = await resp.json();
         return config;
