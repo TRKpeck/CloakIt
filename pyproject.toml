@@ -1,20 +1,14 @@
 [project]
-name = "photo-protector"
+name = "cloakit"
 version = "0.1.0"
-description = "Add your description here"
-readme = "README.md"
+description = "Client-side image privacy tool — metadata remover + Fawkes face cloaking"
 requires-python = ">=3.13"
-dependencies = [
-    "django>=6.0.6",
-    "fawkes",
-]
-[tool.uv]
-override-dependencies = [
-    "tensorflow==2.21.0",
-]
+dependencies = []
+
+[project.scripts]
+serve = "python -m http.server 8000 -d ."
 
 [tool.uv.sources]
-fawkes = { git = "https://github.com/TRKpeck/fawkes" }
 
 [dependency-groups]
-dev = ["tf2onnx", "tensorflowjs", "setuptools"]
+dev = ["tensorflowjs", "setuptools"]

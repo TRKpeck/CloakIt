@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloakIt</title>
+    <link rel="icon" type="image/svg+xml" href="static/images/logo.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cloak: {
+                            DEFAULT: '#15757B',
+                            dark: '#0E5559',
+                            light: '#80A4A6',
+                            surface: '#F3F4F6',
+                            background: '#F8FAFC',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/piexifjs/1.0.6/piexif.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/service-worker.js');
+        }
+    </script>
+</head>
+<body class="bg-cloak-background text-gray-900 min-h-screen font-sans">
+    <div class="max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+        <header class="text-center mb-10">
+            <img src="static/images/logo.svg" alt="CloakIt logo" class="w-20 h-20 mx-auto mb-4">
+            <div class="inline-flex items-center gap-2 mb-2">
+                <h1 class="text-5xl font-bold text-cloak tracking-tight">CloakIt</h1>
+            </div>
+            <p class="text-cloak text-sm mb-7">Cloak with pride, post with confidence!</p>
+            <div class="inline-flex items-center gap-2 mb-1">
+                <nav class="grid grid-cols-2 gap-1 rounded-2xl bg-cloak-light p-1 mb-1 border border-cloak/10 shadow-sm"
+                    role="tablist">
+                    <button id="tab-metadata" role="tab" aria-selected="false"
+                        class="tab-btn px-12 py-2 text-sm font-semibold rounded-full transition-all duration-200 bg-white text-cloak shadow-sm aria-selected:false:bg-white aria-selected:bg-cloak aria-selected:text-white">
+                        🔒 Metadata Remover
+                    </button>
+                    <button id="tab-cloaker" role="tab" aria-selected="false"
+                        class="tab-btn px-12 py-2 text-sm font-semibold rounded-full transition-all duration-200 bg-white text-cloak shadow-sm aria-selected:false:bg-white aria-selected:bg-cloak aria-selected:text-white">
+                        👤 Image Cloaker
+                    </button>
+                    <button id="tab-both" role="tab" aria-selected="false"
+                        class="col-span-2 tab-btn px-12 py-2 text-sm font-semibold rounded-full transition-all duration-200 bg-white text-cloak shadow-sm aria-selected:false:bg-white aria-selected:bg-cloak aria-selected:text-white">
+                        🛡️ Remove &amp; Cloak
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <div id="placeholder-text" class="border border-cloak rounded-2xl p-6 text-center bg-white">
+            <p class="text-base font-medium text-cloak">The Metadata Remover strips crucial pieces of your personal
+                information from an image,
+                such as the date and time the image was taken, the GPS location, and other file details.
+                The Image Cloaker makes pixel-level changes to the face in the image, protecting facial data from being
+                stolen by online threats.
+                By doing both at once, social media users can protect their location, personal information, and facial data
+                all at once. </p>
+        </div>
+
+        <div id="drop-zone"
+            class="hidden border-2 border-dashed border-cloak/50 rounded-2xl p-8 sm:p-8 text-center bg-cloak-surface cursor-pointer hover:border-cloak hover:bg-cloak-surface/80 transition-all duration-200">
+            <div class="w-10 h-10 mx-auto mb-3 text-4xl flex items-center justify-center">
+                📁
+            </div>
+            <p id="drop-text" class="text-sm font-medium text-cloak">Drag &amp; drop files here</p>
+            <p class="text-xs text-cloak-light mt-1">Supports image files and bulk uploads</p>
+            <input type="file" id="file-input" multiple accept="image/png,image/jpeg" class="hidden">
+        </div>
+
+        <div id="editor-panel" class="hidden mt-6">
+
+            <div id="intensity-selector" class="hidden mb-5">
+                <p class="text-xs font-medium text-cloak-light uppercase tracking-wider mb-2">Protection level</p>
+                <div class="inline-flex rounded-full bg-cloak-surface p-1">
+                    <button data-intensity="low"
+                        class="intensity-btn px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 bg-cloak text-white shadow-sm hover:text-white">Low</button>
+                    <button data-intensity="mid"
+                        class="intensity-btn px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 bg-white text-cloak-light hover:text-cloak">Mid</button>
+                    <button data-intensity="high"
+                        class="intensity-btn px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 bg-white text-cloak-light hover:text-cloak">High</button>
+                </div>
+                <p class="text-xs text-cloak-light mt-2">Detects faces and applies invisible perturbations. May take up to a
+                    minute per face.</p>
+            </div>
+
+            <div id="thumbnail-grid" class="hidden grid grid-cols-3 gap-3 mb-5"></div>
+
+            <div id="cloaker-progress" class="hidden mb-5 bg-cloak-surface rounded-2xl p-5">
+                <div class="flex items-center justify-between mb-2">
+                    <span id="progress-step" class="text-sm font-semibold text-cloak">Processing...</span>
+                    <span id="progress-time" class="text-xs text-cloak-light"></span>
+                </div>
+                <div class="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-cloak rounded-full transition-all duration-300"
+                        style="width: 0%"></div>
+                </div>
+                <p id="progress-detail" class="text-xs text-cloak-light mt-2"></p>
+            </div>
+
+            <button id="process-btn"
+                class="w-full bg-cloak hover:bg-cloak-dark text-white font-semibold py-3.5 px-6 rounded-full transition-all duration-200 shadow-sm active:scale-[0.98] text-sm">
+                Begin
+            </button>
+
+            <div id="completion-state" class="hidden text-center py-6">
+                <div class="inline-flex items-center gap-2 bg-green-50 text-green-700 rounded-full px-4 py-1.5 mb-4">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span class="text-sm font-semibold">Complete!</span>
+                </div>
+                <button id="download-all-btn"
+                    class="bg-cloak hover:bg-cloak-dark text-white font-semibold py-3 px-8 rounded-full transition-all duration-200 shadow-sm text-sm">
+                    Download All
+                </button>
+                <button id="reset-btn"
+                    class="bg-cloak-background text-cloak font-semibold py-2 px-2 rounded-full transition-all duration-200">
+                    Process more files
+                </button>
+            </div>
+        </div>
+
+        <div id="error-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div id="error-backdrop" class="absolute inset-0 bg-cloak/20 backdrop-blur-sm"></div>
+            <div class="relative bg-cloak-surface rounded-2xl border border-cloak-light/30 p-6 max-w-sm w-full shadow-lg">
+                <div class="flex items-start justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-5 h-5 text-cloak flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 8v4M12 16h.01" />
+                        </svg>
+                        <h3 id="error-title" class="text-base font-semibold text-cloak">Error</h3>
+                    </div>
+                    <button id="error-close" class="text-cloak-light hover:text-cloak transition-colors p-1 -mr-1 -mt-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <p id="error-message" class="text-sm text-cloak-light mb-5"></p>
+                <button id="error-dismiss"
+                    class="w-full bg-cloak hover:bg-cloak-dark text-white font-semibold py-2.5 rounded-full transition-all duration-200 text-sm">
+                    Dismiss
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="static/js/fawkes/preprocess.js"></script>
+    <script src="static/js/fawkes/face-detector.js"></script>
+    <script src="static/js/fawkes/optimizer.js"></script>
+    <script src="static/js/fawkes/merge.js"></script>
+    <script src="static/js/fawkes/cloaker.js"></script>
+    <script src="static/js/app.js"></script>
+</body>
+</html>
