@@ -1,15 +1,15 @@
 const CACHE_NAME = 'cloak-clear-v18';
 const ASSETS = [
     '/',
-    '/static/images/logo.svg',
-    '/static/js/app.js',
-    '/static/js/exif-worker.js',
-    '/static/js/fawkes/cloaker.js',
-    '/static/js/fawkes/face-detector.js',
-    '/static/js/fawkes/preprocess.js',
-    '/static/js/fawkes/optimizer.js',
-    '/static/js/fawkes/merge.js',
-    '/static/models/fawkes-config.json',
+    'static/images/logo.svg',
+    'static/js/app.js',
+    'static/js/exif-worker.js',
+    'static/js/fawkes/cloaker.js',
+    'static/js/fawkes/face-detector.js',
+    'static/js/fawkes/preprocess.js',
+    'static/js/fawkes/optimizer.js',
+    'static/js/fawkes/merge.js',
+    'static/models/fawkes-config.json',
 ];
 
 self.addEventListener('install', (e) => {

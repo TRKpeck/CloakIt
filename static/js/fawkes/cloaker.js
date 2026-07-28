@@ -79,7 +79,7 @@ const FawkesCloaker = (() => {
 
     async function loadConfig() {
         if (config) return config;
-        const resp = await fetch("/static/models/fawkes-config.json");
+        const resp = await fetch("static/models/fawkes-config.json");
         config = await resp.json();
         return config;
     }
@@ -87,7 +87,7 @@ const FawkesCloaker = (() => {
     async function loadTFJSModel(extractorName, onProgress) {
         if (modelLoaders[extractorName]) return modelLoaders[extractorName];
 
-        const modelUrl = `/static/models/tfjs/${extractorName}/model.json`;
+        const modelUrl = `static/models/tfjs/${extractorName}/model.json`;
         const modelJson = await (await fetch(modelUrl)).json();
         const hasRescaling = JSON.stringify(modelJson).includes('"class_name":"Rescaling"');
 
