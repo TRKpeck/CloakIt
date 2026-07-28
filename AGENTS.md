@@ -38,7 +38,7 @@ static/models/
   tfjs/extractor_0/        TF.js layers-model (EfficientNet+ArcFace, has Rescaling layer)
   tfjs/extractor_2/        TF.js layers-model (MobileFaceNet, no Rescaling)
 templates/
-  base.html                CDN deps: TF.js 4.22, MediaPipe, JSZip, Tailwind
+  base.html                CDN deps: TF.js 4.22, MediaPipe, Tailwind
   app.html                 Single-page UI with cloaker settings panel
   service-worker.js        PWA offline cache (cache-first for model weights)
 ```

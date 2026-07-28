@@ -362,18 +362,8 @@
         URL.revokeObjectURL(a.href);
     }
 
-    async function downloadAll() {
-        if (outputPack.length === 0) return;
-
-        if (outputPack.length === 1) {
-            saveBlob(outputPack[0].blob, outputPack[0].name);
-            return;
-        }
-
-        const archive = new JSZip();
-        outputPack.forEach(item => archive.file(item.name, item.blob));
-        const zipBlob = await archive.generateAsync({ type: 'blob' });
-        saveBlob(zipBlob, 'cloakit_files.zip');
+    function downloadAll() {
+        outputPack.forEach(item => saveBlob(item.blob, item.name));
     }
 
     function resetUI() {
