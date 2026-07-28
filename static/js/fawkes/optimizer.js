@@ -67,8 +67,16 @@ const FawkesOptimizer = (() => {
 
         const simgTanT = tf.tensor4d(FawkesPreprocess.chwToHwc(simgTanhChw, 112, 112), [1, 112, 112, 3]);
         const sourceT = tf.tensor4d(FawkesPreprocess.chwToHwc(sourceChw, 112, 112), [1, 112, 112, 3]);
+        const modVar = tf.variable(
+            tf.tensor4d(FawkesPreprocess.chwToHwc(modifierFlat, 112, 112), [1, 112, 112, 3])
+        );
+        const sourceEmbs = modelLoaders.map(l => tf.keep(l(sourceT)));
 
         for (let step = 0; step < maxStep; step++) {
+            modVar.assign(
+                tf.tensor4d(FawkesPreprocess.chwToHwc(modifierFlat, 112, 112), [1, 112, 112, 3])
+            );
+
             const { inputDist, gradChw, featureDist } = tf.tidy(() => {
                 const aimgTanhChw = FawkesPreprocess.reverseArctanh(
                     addFlat(simgTanhChw, modifierFlat)
@@ -82,10 +90,6 @@ const FawkesOptimizer = (() => {
                 const distRaw = tf.div(tf.sub(tf.onesLike(msssim), msssim), 2.0);
                 const inputDist = tf.mean(distRaw).dataSync()[0];
 
-                const modVar = tf.variable(
-                    tf.tensor4d(FawkesPreprocess.chwToHwc(modifierFlat, 112, 112), [1, 112, 112, 3])
-                );
-
                 let gradsMap, lossVal;
                 try {
                     const gradsResult = tf.variableGrads(() => {
@@ -98,20 +102,9 @@ const FawkesOptimizer = (() => {
 
                         let totalFeatureDist = tf.scalar(0);
 
-                        for (const loader of modelLoaders) {
-                            let embA, embS;
-                            try {
-                                embA = loader(aimgRawClipped);
-                            } catch (e) {
-                                console.error(`[DIAG] loader(adv) FAILED at step ${step}:`, e.message);
-                                throw e;
-                            }
-                            try {
-                                embS = loader(sourceT);
-                            } catch (e) {
-                                console.error(`[DIAG] loader(source) FAILED at step ${step}:`, e.message);
-                                throw e;
-                            }
+                        for (let i = 0; i < modelLoaders.length; i++) {
+                            const embA = modelLoaders[i](aimgRawClipped);
+                            const embS = sourceEmbs[i];
                             const diff = tf.sub(embA, embS);
                             const scale = tf.sqrt(tf.sum(tf.square(embS), 1, true));
                             const featDist = tf.sum(tf.square(diff).div(scale));
@@ -173,6 +166,11 @@ const FawkesOptimizer = (() => {
 
             await tf.nextFrame();
         }
+
+        simgTanT.dispose();
+        sourceT.dispose();
+        modVar.dispose();
+        sourceEmbs.forEach(e => e.dispose());
 
         let resultChw = FawkesPreprocess.reverseArctanh(addFlat(simgTanhChw, modifierFlat));
         for (let i = 0; i < resultChw.length; i++) {
