@@ -144,10 +144,7 @@ const FawkesCloaker = (() => {
             onProgress?.({ step: "optimizing", faceIndex: i, totalFaces: faces.length });
 
             const { imageData, startEnd, squareSize } = FawkesPreprocess.cropFace(canvas, faces[i]);
-            const faceChw = FawkesPreprocess.hwcToChw(
-                FawkesPreprocess.imageDataToFloat32(imageData),
-                112, 112
-            );
+            const faceChw = FawkesPreprocess.imageDataToChw(imageData);
 
             const loaders = modeCfg.extractors.map((n) => modelLoaders[n]);
 

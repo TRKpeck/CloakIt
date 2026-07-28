@@ -32,6 +32,18 @@ const FawkesPreprocess = (() => {
         };
     }
 
+    function imageDataToChw(imageData) {
+        const { data, width, height } = imageData;
+        const planeSize = height * width;
+        const chw = new Float32Array(3 * planeSize);
+        for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+            chw[0 * planeSize + j] = data[i];
+            chw[1 * planeSize + j] = data[i + 1];
+            chw[2 * planeSize + j] = data[i + 2];
+        }
+        return chw;
+    }
+
     function imageDataToFloat32(imageData) {
         const { data, width, height } = imageData;
         const arr = new Float32Array(1 * height * width * 3);
@@ -110,6 +122,7 @@ const FawkesPreprocess = (() => {
         MARGIN,
         resizeImage,
         cropFace,
+        imageDataToChw,
         imageDataToFloat32,
         preprocessArctanh,
         reverseArctanh,
