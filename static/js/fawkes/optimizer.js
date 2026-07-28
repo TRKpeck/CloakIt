@@ -65,32 +65,22 @@ const FawkesOptimizer = (() => {
         let accumG = new Float32Array(modifierFlat.length).fill(eps);
         let accumU = new Float32Array(modifierFlat.length).fill(eps);
 
-        for (let step = 0; step < maxStep; step++) {
-            const { distRawData, inputDistAvg, gradChw, featureDist } = tf.tidy(() => {
-                const simgTanhHwc = FawkesPreprocess.chwToHwc(simgTanhChw, 112, 112);
-                const sourceHwc = FawkesPreprocess.chwToHwc(sourceChw, 112, 112);
-                const simgTanT = tf.tensor4d(simgTanhHwc, [1, 112, 112, 3]);
-                const sourceT = tf.tensor4d(sourceHwc, [1, 112, 112, 3]);
+        const simgTanT = tf.tensor4d(FawkesPreprocess.chwToHwc(simgTanhChw, 112, 112), [1, 112, 112, 3]);
+        const sourceT = tf.tensor4d(FawkesPreprocess.chwToHwc(sourceChw, 112, 112), [1, 112, 112, 3]);
 
+        for (let step = 0; step < maxStep; step++) {
+            const { inputDist, gradChw, featureDist } = tf.tidy(() => {
                 const aimgTanhChw = FawkesPreprocess.reverseArctanh(
                     addFlat(simgTanhChw, modifierFlat)
                 );
                 let actualModifier = subFlat(aimgTanhChw, sourceChw);
                 clipModifier(actualModifier);
                 const aimgRawChw = addFlat(sourceChw, actualModifier);
+                const aimgRawT = tf.tensor4d(FawkesPreprocess.chwToHwc(aimgRawChw, 112, 112), [1, 112, 112, 3]);
 
-                const aimgRawHwc = FawkesPreprocess.chwToHwc(aimgRawChw, 112, 112);
-                const aimgRawT = tf.tensor4d(aimgRawHwc, [1, 112, 112, 3]);
-                const simgRawT = tf.tensor4d(sourceHwc, [1, 112, 112, 3]);
-
-                const msssim = ssim(aimgRawT, simgRawT, 255.0);
+                const msssim = ssim(aimgRawT, simgTanT, 255.0);
                 const distRaw = tf.div(tf.sub(tf.onesLike(msssim), msssim), 2.0);
-                const dist = tf.maximum(tf.sub(distRaw, th), 0.0);
-                const inputDistAvg = tf.mean(distRaw);
-                const distRawData = distRaw.dataSync();
-                const inputDistAvgVal = inputDistAvg.dataSync()[0];
-                dist.dispose();
-                inputDistAvg.dispose();
+                const inputDist = tf.mean(distRaw).dataSync()[0];
 
                 const modVar = tf.variable(
                     tf.tensor4d(FawkesPreprocess.chwToHwc(modifierFlat, 112, 112), [1, 112, 112, 3])
@@ -140,15 +130,10 @@ const FawkesOptimizer = (() => {
                 const gradTensor = Object.values(gradsMap)[0];
                 const gradHwc = gradTensor.dataSync();
                 const featureDist = lossVal.dataSync()[0] * -1;
-
                 const gradChw = FawkesPreprocess.hwcToChw(gradHwc, 112, 112);
 
-                return { distRawData, inputDistAvg: inputDistAvgVal, gradChw, featureDist };
+                return { inputDist, gradChw, featureDist };
             });
-
-            let inputDist = 0;
-            for (let c = 0; c < distRawData.length; c++) inputDist += distRawData[c];
-            inputDist /= distRawData.length;
 
             if (inputDist <= th * 0.9 && constDiffFlat[0] <= 129) {
                 constDiffFlat[0] *= 2;
@@ -186,7 +171,7 @@ const FawkesOptimizer = (() => {
                 onProgress({ step: step + 1, maxStep, inputDist, featureDist });
             }
 
-            if (step % 5 === 0) await tf.nextFrame();
+            await tf.nextFrame();
         }
 
         let resultChw = FawkesPreprocess.reverseArctanh(addFlat(simgTanhChw, modifierFlat));
