@@ -10,7 +10,8 @@
         </div>
         <p class="text-cloak text-sm mb-7">Cloak with pride, post with confidence!</p>
         <div class="inline-flex items-center gap-2 mb-1">
-            <nav class="grid grid-cols-2 gap-1 rounded-2xl bg-cloak-light p-1 mb-1 border border-cloak/10 shadow-sm" role="tablist">
+            <nav class="grid grid-cols-2 gap-1 rounded-2xl bg-cloak-light p-1 mb-1 border border-cloak/10 shadow-sm"
+                role="tablist">
                 <!-- Back to simple styling configurations that your script toggles safely -->
                 <button id="tab-metadata" role="tab" aria-selected="false"
                     class="tab-btn px-12 py-2 text-sm font-semibold rounded-full transition-all duration-200 bg-white text-cloak shadow-sm aria-selected:false:bg-white aria-selected:bg-cloak aria-selected:text-white">
@@ -30,16 +31,20 @@
 
     <!-- NEW: Controlled entirely via ID toggle -->
     <div id="placeholder-text" class="border border-cloak rounded-2xl p-6 text-center bg-white">
-        <p class="text-base font-medium text-cloak">The Metadata Remover strips crucial pieces of your personal information from an image,
+        <p class="text-base font-medium text-cloak">The Metadata Remover strips crucial pieces of your personal
+            information from an image,
             such as the date and time the image was taken, the GPS location, and other file details.
-            The Image Cloaker makes pixel-level changes to the face in the image, protecting facial data from being stolen by online threats.
-            By doing both at once, social media users can protect their location, personal information, and facial data all at once. </p>
+            The Image Cloaker makes pixel-level changes to the face in the image, protecting facial data from being
+            stolen by online threats.
+            By doing both at once, social media users can protect their location, personal information, and facial data
+            all at once. </p>
     </div>
 
     <!-- REMOVED the "hidden" class from here so JavaScript manages it cleanly -->
-    <div id="drop-zone" class="hidden border-2 border-dashed border-cloak/50 rounded-2xl p-8 sm:p-8 text-center bg-cloak-surface cursor-pointer hover:border-cloak hover:bg-cloak-surface/80 transition-all duration-200">
+    <div id="drop-zone"
+        class="hidden border-2 border-dashed border-cloak/50 rounded-2xl p-8 sm:p-8 text-center bg-cloak-surface cursor-pointer hover:border-cloak hover:bg-cloak-surface/80 transition-all duration-200">
         <div class="w-10 h-10 mx-auto mb-3 text-4xl flex items-center justify-center">
-        📁
+            📁
         </div>
         <p id="drop-text" class="text-sm font-medium text-cloak">Drag &amp; drop files here</p>
         <p class="text-xs text-cloak-light mt-1">Supports image files and bulk uploads</p>
@@ -52,11 +57,11 @@
             <p class="text-xs font-medium text-cloak-light uppercase tracking-wider mb-2">Protection level</p>
             <div class="inline-flex rounded-full bg-cloak-surface p-1">
                 <button data-intensity="low"
-                    class="intensity-btn px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 text-cloak-light hover:text-cloak">Low</button>
+                    class="intensity-btn px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 bg-cloak text-white shadow-sm hover:text-white">Low</button>
                 <button data-intensity="mid"
-                    class="intensity-btn px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 bg-white text-cloak shadow-sm">Mid</button>
+                    class="intensity-btn px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 bg-white text-cloak-light hover:text-cloak">Mid</button>
                 <button data-intensity="high"
-                    class="intensity-btn px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 text-cloak-light hover:text-cloak">High</button>
+                    class="intensity-btn px-5 py-1.5 text-sm font-medium rounded-full transition-all duration-200 bg-white text-cloak-light hover:text-cloak">High</button>
             </div>
             <p class="text-xs text-cloak-light mt-2">Detects faces and applies invisible perturbations. May take up to a
                 minute per face.</p>

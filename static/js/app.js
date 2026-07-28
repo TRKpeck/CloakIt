@@ -29,14 +29,14 @@
     let fileQueue = [];
     let outputPack = [];
     let activeMode = 'metadata';
-    let selectedIntensity = 'mid';
+    let selectedIntensity = 'low';
     let processing = false;
     let startTime = 0;
 
     // FIXED: Adjusted these classes to meet your styling specs
     const ACTIVE_TAB = 'bg-cloak text-white shadow-sm';
     const INACTIVE_TAB = 'bg-white text-cloak';
-    const ACTIVE_INTENSITY = 'bg-cloak text-white shadow-sm';
+    const ACTIVE_INTENSITY = 'bg-cloak text-white shadow-sm hover:text-white';
     const INACTIVE_INTENSITY = 'bg-white text-cloak';
 
     function setActiveTab(tab) {
