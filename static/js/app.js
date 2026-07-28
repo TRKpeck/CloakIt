@@ -245,7 +245,7 @@
                     try {
                         const blob = await FawkesCloaker.cloakImage(img, mode, (progress) => {
                             updateCloakerProgress(progress);
-                        });
+                        }, file.type);
                         resolve(blob);
                     } catch (err) {
                         reject(err);

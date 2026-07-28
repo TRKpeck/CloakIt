@@ -121,7 +121,7 @@ const FawkesCloaker = (() => {
         await Promise.all(extractorNames.map((n) => loadTFJSModel(n, onProgress)));
     }
 
-    async function cloakImage(img, mode, onProgress) {
+        async function cloakImage(img, mode, onProgress, mimeType) {
         const cfg = await loadConfig();
         const modeCfg = cfg[mode] || cfg.low;
 
@@ -166,8 +166,10 @@ const FawkesCloaker = (() => {
             FawkesMerge.mergeCloakedFace(canvas, cloakedChw, faceChw, faces[i], startEnd, squareSize);
         }
 
+        const isLossy = mimeType === "image/jpeg" || mimeType === "image/webp";
+        const blobOpts = isLossy ? { type: mimeType, quality: 0.92 } : { type: "image/png" };
         return new Promise((resolve) => {
-            canvas.convertToBlob({ type: "image/png" }).then(resolve);
+            canvas.convertToBlob(blobOpts).then(resolve);
         });
     }
 
