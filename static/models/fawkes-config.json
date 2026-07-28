@@ -1,0 +1,28 @@
+{
+  "low": {
+    "th": 0.004,
+    "maxStep": 40,
+    "lr": 25,
+    "extractors": [
+      "extractor_2"
+    ]
+  },
+  "mid": {
+    "th": 0.012,
+    "maxStep": 75,
+    "lr": 20,
+    "extractors": [
+      "extractor_0",
+      "extractor_2"
+    ]
+  },
+  "high": {
+    "th": 0.017,
+    "maxStep": 150,
+    "lr": 15,
+    "extractors": [
+      "extractor_0",
+      "extractor_2"
+    ]
+  }
+}

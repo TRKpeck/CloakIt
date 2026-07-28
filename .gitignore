@@ -4,7 +4,7 @@
 # TF.js source for debugging
 tfjs-source/
 
-static/models/*
+# static/models/ is tracked for GitHub Pages deployment
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
