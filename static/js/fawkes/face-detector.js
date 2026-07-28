@@ -16,7 +16,7 @@ const FaceDetector = (() => {
                 delegate: "GPU",
             },
             runningMode: "IMAGE",
-            minDetectionConfidence: 0.95,
+            minDetectionConfidence: 0.5,
             minSuppressionThreshold: 0.3,
         });
     }
@@ -33,7 +33,7 @@ const FaceDetector = (() => {
         for (const detection of results.detections) {
             const box = detection.boundingBox;
             const confidence = detection.categories[0]?.score || 0;
-            if (confidence < 0.9) continue;
+            if (confidence < 0.5) continue;
 
             let x = Math.max(0, Math.round(box.originX));
             let y = Math.max(0, Math.round(box.originY));
