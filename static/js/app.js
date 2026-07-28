@@ -1,5 +1,6 @@
 (() => {
     const dropZone = document.getElementById('drop-zone');
+    const placeholderText = document.getElementById('placeholder-text'); // Added selector
     const fileInput = document.getElementById('file-input');
     const editorPanel = document.getElementById('editor-panel');
     const processBtn = document.getElementById('process-btn');
@@ -32,10 +33,11 @@
     let processing = false;
     let startTime = 0;
 
-    const ACTIVE_TAB = 'bg-white text-cloak shadow-sm';
-    const INACTIVE_TAB = 'text-cloak-light hover:text-cloak';
-    const ACTIVE_INTENSITY = 'bg-white text-cloak shadow-sm';
-    const INACTIVE_INTENSITY = 'text-cloak-light hover:text-cloak';
+    // FIXED: Adjusted these classes to meet your styling specs
+    const ACTIVE_TAB = 'bg-cloak text-white shadow-sm';
+    const INACTIVE_TAB = 'bg-white text-cloak';
+    const ACTIVE_INTENSITY = 'bg-cloak text-white shadow-sm';
+    const INACTIVE_INTENSITY = 'bg-white text-cloak';
 
     function setActiveTab(tab) {
         tabs.forEach(t => {
@@ -46,6 +48,12 @@
         tab.classList.remove(...INACTIVE_TAB.split(' '));
         tab.classList.add(...ACTIVE_TAB.split(' '));
         tab.setAttribute('aria-selected', 'true');
+
+        // Handles the interface switch upon any tab interaction
+        if (placeholderText && dropZone) {
+            placeholderText.classList.add('hidden');
+            dropZone.classList.remove('hidden');
+        }
     }
 
     function setActiveIntensity(btn) {
@@ -295,14 +303,15 @@
                     } else if (activeMode === 'cloaker') {
                         blob = await cloakFile(file, selectedIntensity);
                     } else {
-                        updateProgress('Stripping metadata...', `File ${i + 1}/${fileQueue.length}`, (i / fileQueue.length) * 100);
-                        blob = await stripMetadata(file);
+                        console.log(`[DEBUGGER] ${activeMode}`);
+                        blob = await cloakFile(file, selectedIntensity);
                         const cleanFile = new File([blob], file.name, { type: file.type });
-                        blob = await cloakFile(cleanFile, selectedIntensity);
+                        updateProgress('Stripping metadata...', `File ${i + 1}/${fileQueue.length}`, (i / fileQueue.length) * 100);
+                        blob = await stripMetadata(cleanFile);
                     }
 
-                    const prefix = activeMode === 'metadata' ? 'cleaned_' : 'cloaked_';
-                    outputPack.push({ name: `${prefix}${file.name}`, blob });
+                    const suffix = activeMode === 'metadata' ? '_REM' : activeMode === 'cloaker' ? '_CLK' : '_RC';
+                    outputPack.push({ name: `${file.name}${suffix}`, blob });
                     updateBadge(i, 'Ready');
                 } catch (err) {
                     console.error(`Failed to process ${file.name}:`, err);
