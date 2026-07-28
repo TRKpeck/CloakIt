@@ -3,13 +3,10 @@ const FaceDetector = (() => {
 
     async function init() {
         if (detector) return;
-        const vision = await import(
-            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.js"
-        );
-        const filesetResolver = await vision.FilesetResolver.forVisionTasks(
+        const filesetResolver = await Vision.FilesetResolver.forVisionTasks(
             "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm"
         );
-        detector = await vision.FaceDetector.createFromOptions(filesetResolver, {
+        detector = await Vision.FaceDetector.createFromOptions(filesetResolver, {
             baseOptions: {
                 modelAssetPath:
                     "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite",

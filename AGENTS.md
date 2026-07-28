@@ -29,7 +29,8 @@ static/js/
   fawkes/
     cloaker.js             Orchestrator — loads config/models, runs pipeline per face.
                            Registers custom TF.js layers: Normalization, Rescaling, L2.
-    face-detector.js       MediaPipe BlazeFace (0.95 confidence, MAX_FACES=5)
+    face-detector.js       MediaPipe BlazeFace (0.95 confidence, MAX_FACES=5). Loaded via
+                         vision_bundle.js IIFE in base.html; uses `Vision.*` globals.
     optimizer.js           Adadelta adversarial loop in arctanh space (SSIM + feature loss)
     merge.js               Resizes delta from 112×112 → face bbox via bilinear interp, adds to original
     preprocess.js          Crop/resize/arctanh/CHW↔HWC conversions
@@ -38,7 +39,7 @@ static/models/
   tfjs/extractor_0/        TF.js layers-model (EfficientNet+ArcFace, has Rescaling layer)
   tfjs/extractor_2/        TF.js layers-model (MobileFaceNet, no Rescaling)
 templates/
-  base.html                CDN deps: TF.js 4.22, MediaPipe, Tailwind
+  base.html                CDN deps: TF.js 4.22, MediaPipe vision IIFE, Tailwind
   app.html                 Single-page UI with cloaker settings panel
   service-worker.js        PWA offline cache (cache-first for model weights)
 ```

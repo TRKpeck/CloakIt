@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cloak-clear-v17';
+const CACHE_NAME = 'cloak-clear-v18';
 const ASSETS = [
     '/',
     '/static/images/logo.svg',
